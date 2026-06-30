@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { , useState } from "react";
 import { usersApi } from "../services/api";
 
 function DeleteModal({ user, onConfirm, onCancel, loading }) {

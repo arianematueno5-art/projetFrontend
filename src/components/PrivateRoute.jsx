@@ -1,36 +1,54 @@
-import { Navigate } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
+// src/components/PrivateRoute.jsx
+import { Navigate, Outlet } from "react-router-dom";
+import { useAuth, normalizeRole } from "../context/AuthContext";
 
-/** Redirects to /login if user is not authenticated */
-export function PrivateRoute({ children }) {
-  const { user, loading } = useAuth();
+// ─── Route privée (connecté seulement) ───────────────────────────────────
+export const PrivateRoute = ({ children }) => {
+  const { isAuthenticated, loading } = useAuth();
+  if (loading) return null;
+  if (!isAuthenticated) return <Navigate to="/login" replace />;
+  return children ?? <Outlet />;
+};
 
-  if (loading) {
-    return (
-      <div style={{
-        minHeight: "100vh", display: "flex", alignItems: "center",
-        justifyContent: "center", background: "var(--gray-50)",
-        flexDirection: "column", gap: 16,
-      }}>
-        <div style={{
-          width: 44, height: 44,
-          border: "3px solid var(--blue-100)",
-          borderTop: "3px solid var(--blue-600)",
-          borderRadius: "50%",
-          animation: "spin .7s linear infinite",
-        }} />
-        <p style={{ fontSize: 14, color: "var(--gray-400)" }}>Vérification de la session...</p>
-        <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
-      </div>
-    );
+// ─── Route publique seulement (redirige si déjà connecté) ────────────────
+export const PublicOnlyRoute = ({ children }) => {
+  const { isAuthenticated, loading, user } = useAuth();
+  if (loading) return null;
+
+  if (isAuthenticated) {
+    // Redirige vers le bon espace selon le rôle
+    const role = normalizeRole(user?.role);
+    if (role === "TECHNICIAN")    return <Navigate to="/technician" replace />;
+    if (role === "ADMINISTRATOR") return <Navigate to="/admin"      replace />;
+    return <Navigate to="/client" replace />;
   }
 
-  return user ? children : <Navigate to="/login" replace />;
-}
+  return children;
+};
 
-/** Redirects to /dashboard if already authenticated (for login/signup pages) */
-export function PublicOnlyRoute({ children }) {
-  const { user, loading } = useAuth();
+// ─── Route protégée par rôle ──────────────────────────────────────────────
+export const RoleRoute = ({ allowedRoles = [], children }) => {
+  const { isAuthenticated, user, loading } = useAuth();
+
   if (loading) return null;
-  return !user ? children : <Navigate to="/dashboard" replace />;
-}
+  if (!isAuthenticated) return <Navigate to="/login" replace />;
+
+  // ✅ Normalise le rôle de l'utilisateur ET les rôles autorisés
+  const userRole             = normalizeRole(user?.role);
+  const normalizedAllowed    = allowedRoles.map(normalizeRole);
+  const isAllowed            = normalizedAllowed.length === 0 || normalizedAllowed.includes(userRole);
+
+  console.log("RoleRoute →", { userRole, normalizedAllowed, isAllowed });
+
+  if (!isAllowed) {
+    // Redirige vers le bon dashboard plutôt que /unauthorized
+    if (userRole === "TECHNICIAN")    return <Navigate to="/technician" replace />;
+    if (userRole === "ADMINISTRATOR") return <Navigate to="/admin"      replace />;
+    return <Navigate to="/client" replace />;
+  }
+
+  return children ?? <Outlet />;
+};
+
+// Export par défaut pour compatibilité
+export default RoleRoute;

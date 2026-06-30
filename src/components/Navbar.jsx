@@ -17,7 +17,7 @@ export default function Navbar() {
   const closeMenu = () => setIsOpen(false);
 
   return (
-    <nav className="bg-gray-900 shadow-md sticky top-0 z-50 w-full">
+    <nav className="bg-[#070919]/95 backdrop-blur-xl border-b border-white/10 sticky top-0 z-50 w-full">
       <div className="px-6 w-full">
 
         {/* ================= DESKTOP ================= */}
@@ -29,23 +29,23 @@ export default function Navbar() {
             className="text-xl font-bold flex-shrink-0"
             onClick={closeMenu}
           >
-            <span className="text-blue-500">Tech</span>
-            <span className="text-white">Connect</span>
+            <span className="text-violet-400">Tech</span>
+            <span className="text-white">Home</span>
           </Link>
 
           {/* MENU CENTRÉ */}
           <div className="hidden md:flex flex-1 justify-center">
             <div className="flex items-center gap-20 font-bold text-xl">
-              <Link to="/" className="text-white hover:text-blue-400 transition">
+              <Link to="/" className="text-gray-300 hover:text-violet-400 transition">
                 Accueil
               </Link>
-              <Link to="/services" className="text-white hover:text-blue-400 transition">
+              <Link to="/services" className="text-gray-300 hover:text-violet-400 transition">
                 Services
               </Link>
-              <Link to="/about" className="text-white hover:text-blue-400 transition">
+              <Link to="/about" className="text-gray-300 hover:text-violet-400 transition">
                 À propos
               </Link>
-              <Link to="/contact" className="text-white hover:text-blue-400 transition">
+              <Link to="/contact" className="text-gray-300 hover:text-violet-400 transition">
                 Contact
               </Link>
             </div>
@@ -57,7 +57,7 @@ export default function Navbar() {
               <>
                 <Link
                   to="/dashboard"
-                  className="flex items-center gap-2 px-4 py-2 border border-blue-500 text-blue-400 rounded-lg hover:bg-blue-500 hover:text-white transition"
+                  className="flex items-center gap-2 px-4 py-2 border border-violet-500 text-violet-400 rounded-lg hover:bg-violet-500 hover:text-white transition"
                 >
                   <LayoutDashboard size={16} />
                   Dashboard
@@ -75,14 +75,14 @@ export default function Navbar() {
               <>
                 <Link
                   to="/login"
-                  className="px-4 py-2 border border-blue-500 text-blue-500 font-bold text-xl rounded-lg hover:bg-blue-500 hover:text-white transition"
+                  className="px-4 py-2 border border-violet-500 text-violet-400 font-bold text-xl rounded-lg hover:bg-violet-500 hover:text-white transition"
                 >
                   Connexion
                 </Link>
 
                 <Link
                   to="/register"
-                  className="px-4 py-2 bg-blue-600 text-white font-bold text-xl rounded-lg hover:bg-blue-700 transition"
+                  className="px-4 py-2 bg-gradient-to-r from-orange-500 to-amber-500 text-white font-bold text-xl rounded-lg hover:from-orange-400 hover:to-amber-400 transition"
                 >
                   Inscription
                 </Link>
@@ -102,7 +102,7 @@ export default function Navbar() {
 
       {/* ================= MOBILE ================= */}
       {isOpen && (
-        <div className="md:hidden bg-gray-800 border-t border-gray-700">
+        <div className="md:hidden bg-[#0d1235] border-t border-white/10">
           <div className="flex flex-col px-6 py-5 space-y-4">
 
             {/* MENU MOBILE */}
@@ -122,7 +122,7 @@ export default function Navbar() {
               Contact
             </Link>
 
-            <hr className="border-gray-700" />
+            <hr className="border-white/10" />
 
             {/* AUTH MOBILE */}
             {user ? (
@@ -130,7 +130,7 @@ export default function Navbar() {
                 <Link
                   to="/dashboard"
                   onClick={closeMenu}
-                  className="flex items-center justify-center gap-2 border border-blue-500 text-blue-400 py-2 rounded-lg"
+                  className="flex items-center justify-center gap-2 border border-violet-500 text-violet-400 py-2 rounded-lg"
                 >
                   <LayoutDashboard size={16} />
                   Dashboard
@@ -149,7 +149,7 @@ export default function Navbar() {
                 <Link
                   to="/login"
                   onClick={closeMenu}
-                  className="text-center border border-blue-500 text-blue-500 py-2 rounded-lg"
+                  className="text-center border border-violet-500 text-violet-400 py-2 rounded-lg"
                 >
                   Connexion
                 </Link>
@@ -157,7 +157,7 @@ export default function Navbar() {
                 <Link
                   to="/register"
                   onClick={closeMenu}
-                  className="text-center bg-blue-600 text-white py-2 rounded-lg"
+                  className="text-center bg-gradient-to-r from-orange-500 to-amber-500 text-white py-2 rounded-lg hover:from-orange-400 hover:to-amber-400"
                 >
                   Inscription
                 </Link>

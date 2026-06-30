@@ -1,145 +1,166 @@
+// src/context/AuthContext.jsx
 import { createContext, useContext, useState, useEffect } from "react";
 
-const AuthContext = createContext(null);
+export const AuthContext = createContext(null);
 const BASE = "http://localhost:3001";
 
-function decodeJWT(token) {
-  try {
-    const payload = token.split(".")[1];
-    return JSON.parse(atob(payload.replace(/-/g, "+").replace(/_/g, "/")));
-  } catch { return null; }
+// ─── Normalise n'importe quel format de rôle vers MAJUSCULES ───────────────
+// Gère : "technician", "TECHNICIAN", "Technician", "PARTICULIER", etc.
+export function normalizeRole(role) {
+  if (!role) return null;
+  const r = String(role).toUpperCase().trim();
+  // Alias possibles selon votre backend
+  if (r === "CLIENT" || r === "USER") return "PARTICULIER";
+  return r; // PARTICULIER | TECHNICIAN | ADMINISTRATOR
 }
 
 export function AuthProvider({ children }) {
-  const [user,    setUser]    = useState(null);
-  const [token,   setToken]   = useState(() => localStorage.getItem("accessToken"));
+  const [user, setUser]       = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const saved = localStorage.getItem("accessToken");
-    if (saved) {
-      const decoded = decodeJWT(saved);
-      if (decoded && decoded.exp * 1000 > Date.now()) {
-        setToken(saved);
-        setUser(decoded);
-      } else {
-        tryRefresh();
-        return;
-      }
-    }
-    setLoading(false);
+    tryRefresh();
   }, []);
 
   const tryRefresh = async () => {
     try {
       const res = await fetch(`${BASE}/auth/refresh`, {
         method: "POST",
-        credentials: "include", // le refreshToken est dans le cookie
+        credentials: "include",
         headers: { "Content-Type": "application/json" },
       });
       if (res.ok) {
         const data = await res.json();
-        // login retourne user dans le body, token dans le cookie
-        setUser(data.user);
-        // récupère le nouveau accessToken depuis le cookie si dispo
-        const newToken = data.accessToken;
-        if (newToken) {
-          localStorage.setItem("accessToken", newToken);
-          setToken(newToken);
-        }
+        // ✅ On normalise le rôle dès la réception
+        const normalized = {
+          ...data.user,
+          role: normalizeRole(data.user?.role),
+        };
+        setUser(normalized);
       } else {
         clearSession();
       }
-    } catch { clearSession(); }
-    finally { setLoading(false); }
+    } catch {
+      clearSession();
+    } finally {
+      setLoading(false);
+    }
   };
 
   const clearSession = () => {
-    localStorage.removeItem("accessToken");
-    setToken(null);
     setUser(null);
   };
 
-  // ─── REGISTER ────────────────────────────────────────────────
-  // Champs attendus par Zod : email, password, confirmPassword, firstName, lastName
-  const register = async ({ email, password, confirmPassword, firstName, lastName }) => {
+  const register = async ({
+    email, password, confirmPassword,
+    firstName, lastName, phoneNumber,
+    role, address, specialty, hourlyRate,
+  }) => {
     try {
       const res = await fetch(`${BASE}/auth/register`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify({ email, password, confirmPassword, firstName, lastName }),
+        body: JSON.stringify({
+          email, password, confirmPassword,
+          firstName, lastName, phoneNumber,
+          role,           // ← "PARTICULIER" ou "TECHNICIAN"
+          address, specialty, hourlyRate,
+        }),
       });
-
       const data = await res.json();
-
       if (!res.ok) {
-        // Format Zod via formatValidationError → { error: "validation error", details: [...] }
-        if (data.details && Array.isArray(data.details)) {
-          return { success: false, error: data.details.map(d => d.message || d.msg).join(" · ") };
-        }
-        return { success: false, error: data.error || `Erreur ${res.status}` };
+        return {
+          success: false,
+          error:
+            data.error ||
+            (data.details || []).map((d) => d.message || d.msg).join(", "),
+        };
       }
-
       return { success: true };
     } catch {
-      return { success: false, error: "Impossible de joindre le serveur. Vérifiez que le backend tourne sur le port 3001." };
+      return { success: false, error: "Impossible de joindre le serveur." };
     }
   };
 
-  // ─── LOGIN ───────────────────────────────────────────────────
-  // Le backend met les tokens dans des cookies (setAuthCookies)
-  // et retourne { message, user } dans le body
+  // ✅ CORRECTION PRINCIPALE : on normalise le rôle retourné par le serveur
   const login = async (email, password) => {
     try {
       const res = await fetch(`${BASE}/auth/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        credentials: "include", // OBLIGATOIRE pour recevoir les cookies
+        credentials: "include",
         body: JSON.stringify({ email, password }),
       });
-
       const data = await res.json();
 
       if (!res.ok) {
-        if (data.details && Array.isArray(data.details)) {
-          return { success: false, error: data.details.map(d => d.message || d.msg).join(" · ") };
-        }
-        // Codes d'erreur spécifiques du backend
-        if (data.code === "COMPTE_NON_VERIFIE")      return { success: false, error: "Compte non vérifié. Consultez votre email pour activer votre compte.", needActivation: true };
-        if (data.code === "UTILISATEUR_NON_TROUVE")   return { success: false, error: "Aucun compte trouvé avec cet email." };
-        if (data.code === "MDP_INCORRECT")            return { success: false, error: "Mot de passe incorrect." };
-        return { success: false, error: data.error || `Erreur ${res.status}` };
+        return {
+          success: false,
+          error:
+            data.error ||
+            (data.details || []).map((d) => d.message || d.msg).join(", "),
+        };
       }
 
-      // Le user est dans le body, les tokens dans les cookies
-      setUser(data.user);
-      return { success: true };
+      // ✅ Normalise le rôle (peu importe la casse renvoyée par le backend)
+      const normalized = {
+        ...data.user,
+        role: normalizeRole(data.user?.role),
+      };
+
+      console.log("✅ Login réussi — rôle normalisé :", normalized.role);
+      setUser(normalized);
+      return { success: true, user: normalized };
+
     } catch {
-      return { success: false, error: "Impossible de joindre le serveur. Vérifiez que le backend tourne sur le port 3001." };
+      return { success: false, error: "Impossible de joindre le serveur." };
     }
   };
 
-  const logout = () => clearSession();
+  const logout = async () => {
+    try {
+      await fetch(`${BASE}/auth/logout`, {
+        method: "POST",
+        credentials: "include",
+      });
+    } catch (err) {
+      console.error("Logout error", err);
+    }
+    clearSession();
+  };
 
-  const authFetch = (url, options = {}) => {
+  const authFetch = async (url, options = {}) => {
     const fullUrl = url.startsWith("http") ? url : `${BASE}${url}`;
     return fetch(fullUrl, {
       ...options,
       credentials: "include",
       headers: {
         "Content-Type": "application/json",
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...options.headers,
       },
     });
   };
 
   return (
-    <AuthContext.Provider value={{ user, token, login, register, logout, loading, authFetch }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        isAuthenticated: Boolean(user),
+        login,
+        register,
+        logout,
+        loading,
+        authFetch,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );
 }
 
-export const useAuth = () => useContext(AuthContext);
+export function useAuth() {
+  const ctx = useContext(AuthContext);
+  if (!ctx) throw new Error("useAuth must be used inside AuthProvider");
+  return ctx;
+}

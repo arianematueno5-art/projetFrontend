@@ -53,3 +53,22 @@ export const usersApi = {
   update: (id, payload) => request("PUT", `/api/users/${id}`, payload, true),
   delete: (id) => request("DELETE", `/api/users/${id}`, null, true),
 };
+
+// ─── Technician endpoints ─────────────────────────────────────────────────────
+export const technicianApi = {
+  getDashboard: () => request("GET", "/api/technician/dashboard", null, true),
+  getInterventions: () => request("GET", "/api/technician/interventions", null, true),
+  getApplications: () => request("GET", "/api/technician/applications", null, true),
+  updateProfile: (payload) => request("PATCH", "/api/technician/profile", payload, true),
+};
+
+// ─── Admin endpoints ──────────────────────────────────────────────────────────
+export const adminApi = {
+  getDashboard: () => request("GET", "/api/admin/dashboard", null, true),
+  getUsers: () => request("GET", "/api/admin/users", null, true),
+  changeUserRole: (id, role) => request("PATCH", `/api/admin/users/${id}/role`, { role }, true),
+  deleteUser: (id) => request("DELETE", `/api/admin/users/${id}`, null, true),
+  getTechnicians: () => request("GET", "/api/admin/technicians", null, true),
+  changeTechnicianStatus: (id, status) => request("PATCH", `/api/admin/technicians/${id}/status`, { status }, true),
+  getInterventions: () => request("GET", "/api/admin/interventions", null, true),
+};

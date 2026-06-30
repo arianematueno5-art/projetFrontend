@@ -3,27 +3,27 @@ import service from "../api/service";
 const authService = {
   login: async (credentials) => {
     return await service.post(
-      "auth/login",
+      "/auth/login",
       credentials
     );
   },
 
   register: async (userData) => {
     return await service.post(
-      "auth/register",
+      "/auth/register",
       userData
     );
   },
 
   logout: async () => {
     return await service.post(
-      "auth/logout"
+      "/auth/logout"
     );
   },
 
   getProfile: async () => {
     return await service.get(
-      "auth/profile"
+      "/auth/profile"
     );
   },
 

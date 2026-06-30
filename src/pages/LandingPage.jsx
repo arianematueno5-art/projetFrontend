@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
   Wrench,
@@ -64,39 +65,40 @@ const categories = [
   { icon: <Trees size={28} />, label: "Jardinage" },
 ];
 
-export default function LandingPage({ onNavigate }) {
+export default function LandingPage() {
   const [search, setSearch] = useState("");
+  const navigate = useNavigate();
 
   // ✅ CENTRAL NAVIGATION (SENIOR STYLE)
   const goToAuth = (mode = "register") => {
-    onNavigate("auth", { authMode: mode });
+    navigate(mode === "login" ? "/login" : "/register");
   };
 
   return (
-    <div className="min-h-screen bg-white text-slate-900 font-['Sora',sans-serif]">
+    <div className="min-h-screen bg-[#0a0e27] text-white font-['Sora',sans-serif]">
       
       {/* HERO SECTION */}
-<section className="bg-slate-50 w-full overflow-hidden">
+<section className="bg-gradient-to-br from-[#0d1235] via-[#111642] to-[#1a0e35] w-full overflow-hidden">
   
   <div className="grid lg:grid-cols-2 items-center min-h-[80vh]">
 
     {/* LEFT */}
     <div className="pl-6 lg:pl-20 pr-6 py-16">
 
-      <span className="inline-block px-4 py-2 rounded-full bg-blue-100 text-blue-700 text-sm font-medium mb-6">
+      <span className="inline-block px-4 py-2 rounded-full bg-violet-500/20 text-violet-300 text-sm font-medium mb-6">
         Interventions à domicile
       </span>
 
-      <h1 className="text-5xl lg:text-6xl font-extrabold leading-tight text-slate-900 mb-6">
+      <h1 className="text-5xl lg:text-6xl font-extrabold leading-tight text-white mb-6">
         Trouvez un technicien
         <br />
         qualifié pour
-        <span className="text-blue-600"> tous vos besoins</span>
+        <span className="text-violet-400"> tous vos besoins</span>
         <br />
         à domicile
       </h1>
 
-      <p className="text-lg text-gray-600 max-w-xl mb-10">
+      <p className="text-lg text-gray-400 max-w-xl mb-10">
         Plomberie, électricité, climatisation, menuiserie et plus encore.
         Des professionnels fiables et proches de chez vous.
       </p>
@@ -104,12 +106,12 @@ export default function LandingPage({ onNavigate }) {
       <div className="flex flex-wrap gap-4">
         <button
           onClick={() => goToAuth("register")}
-          className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 rounded-xl font-semibold shadow-lg transition"
+          className="bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-500 hover:to-purple-500 text-white px-8 py-4 rounded-xl font-semibold shadow-lg transition"
         >
           Demander une intervention
         </button>
 
-        <button className="border border-gray-300 bg-white hover:bg-gray-50 px-8 py-4 rounded-xl font-semibold text-slate-700 transition">
+        <button className="border border-white/20 bg-white/5 hover:bg-white/10 px-8 py-4 rounded-xl font-semibold text-gray-300 transition">
           Voir les services
         </button>
       </div>
@@ -126,10 +128,10 @@ export default function LandingPage({ onNavigate }) {
       />
 
       {/* FLOATING CARD */}
-      <div className="absolute bottom-8 right-8 bg-blue-900 text-white px-6 py-4 rounded-2xl shadow-xl">
+      <div className="absolute bottom-8 right-8 bg-violet-600 text-white px-6 py-4 rounded-2xl shadow-xl">
 
         <p className="font-semibold">Intervention rapide</p>
-        <p className="text-sm text-blue-100">Disponible 24h/24</p>
+        <p className="text-sm text-violet-200">Disponible 24h/24</p>
 
       </div>
 
@@ -140,7 +142,7 @@ export default function LandingPage({ onNavigate }) {
 </section>
 
       {/* SERVICES + FEATURES */}
-      <section className="relative py-28 bg-slate-950">
+      <section className="relative py-28 bg-[#070919]">
 
         <div className="w-full px-8 lg:px-16 text-center">
 
@@ -174,7 +176,7 @@ export default function LandingPage({ onNavigate }) {
                 onClick={() => goToAuth("register")}
                 className="bg-white/5 border border-white/10 backdrop-blur-xl rounded-2xl p-6 text-white hover:bg-white/10 transition"
               >
-                <div className="flex justify-center text-blue-400 mb-4">
+                <div className="flex justify-center text-violet-400 mb-4">
                   {c.icon}
                 </div>
                 <div className="text-center font-semibold">
@@ -198,7 +200,7 @@ export default function LandingPage({ onNavigate }) {
                 whileHover={{ y: -8 }}
                 className="bg-white/5 border border-white/10 backdrop-blur-xl rounded-3xl p-8 text-white"
               >
-                <div className="text-blue-400 mb-4">
+                <div className="text-violet-400 mb-4">
                   {f.icon}
                 </div>
 
@@ -217,7 +219,7 @@ export default function LandingPage({ onNavigate }) {
           <div className="text-center mt-16">
             <button
               onClick={() => goToAuth("register")}
-              className="px-10 py-4 bg-blue-500 text-white font-bold rounded-xl hover:bg-blue-600 transition"
+              className="px-10 py-4 bg-gradient-to-r from-orange-500 to-amber-500 text-white font-bold rounded-xl hover:from-orange-400 hover:to-amber-400 transition"
             >
               Trouver un technicien maintenant
             </button>
@@ -225,50 +227,6 @@ export default function LandingPage({ onNavigate }) {
 
         </div>
       </section>
-
-      {/* FOOTER */}
-      <footer className="bg-slate-950 text-white pt-16 pb-8">
-        <div className="w-full px-8 lg:px-16 text-center">
-
-          <div className="grid md:grid-cols-3 gap-10">
-
-            <div>
-              <h3 className="text-2xl font-bold mb-4">
-                <span className="text-blue-500">Tech</span>Connect
-              </h3>
-
-              <p className="text-slate-400">
-                La plateforme qui connecte les particuliers aux meilleurs techniciens à domicile.
-              </p>
-            </div>
-
-            <div>
-              <h4 className="font-semibold mb-4">Navigation</h4>
-              <ul className="space-y-2 text-slate-400">
-                <li>Services</li>
-                <li>Techniciens</li>
-                <li>Devenir technicien</li>
-                <li>Contact</li>
-              </ul>
-            </div>
-
-            <div>
-              <h4 className="font-semibold mb-4">Contact</h4>
-              <ul className="space-y-2 text-slate-400">
-                <li>Bafoussam, Cameroun</li>
-                <li>+237 6XX XXX XXX</li>
-                <li>support@TechConnect.com</li>
-              </ul>
-            </div>
-
-          </div>
-
-          <div className="border-t border-slate-800 mt-12 pt-6 text-center text-slate-500">
-            © 2026 TechConnect. Tous droits réservés.
-          </div>
-
-        </div>
-      </footer>
 
     </div>
   );
