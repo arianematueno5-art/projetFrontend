@@ -51,31 +51,39 @@ export default function ServicesPage() {
       <div className="relative z-10">
 
         {/* HERO */}
-        <section className="bg-gradient-to-r from-[#1a1150] via-[#15103a] to-[#0d1235] text-white py-24">
-          <div className="w-full px-8 lg:px-16 text-center ">
+       <section className="relative w-full h-screen overflow-hidden text-white">
+  {/* Image de fond */}
+  <img
+    src="https://img.freepik.com/photos-premium/engineer-of-african-american-descent-smiling-standing-crosslegged-at-manufacturing-facility-generate-ai_905417-6572.jpg"
+    alt="Technicien"
+    className="absolute inset-0 w-full h-full object-cover"
+  />
 
-            <span className="inline-block bg-white/10 backdrop-blur px-5 py-2 rounded-full text-sm mb-6">
-              Services professionnels à domicile
-            </span>
+  {/* Voile sombre */}
+  <div className="absolute inset-0 bg-black/50"></div>
 
-            <h1 className="text-5xl md:text-6xl font-extrabold mb-6 leading-tight">
-              Trouvez un technicien qualifié
-              <br />
-              en quelques clics
-            </h1>
+  {/* Contenu */}
+  <div className="relative z-10 flex flex-col items-center justify-center h-full px-8 text-center">
+    <span className="inline-block bg-white/10 backdrop-blur px-5 py-2 rounded-full text-sm mb-6">
+      Services professionnels à domicile
+    </span>
 
-            <p className="text-xl max-w-3xl mx-auto text-violet-200 mb-10">
-              TechHome met en relation les particuliers avec des
-              professionnels compétents pour tous leurs besoins
-              d'intervention à domicile.
-            </p>
+    <h1 className="text-5xl md:text-6xl font-extrabold mb-6 leading-tight">
+      Trouvez un technicien qualifié
+      <br />
+      en quelques clics
+    </h1>
 
-            <button className="bg-gradient-to-r from-orange-500 to-amber-500 text-white px-8 py-4 rounded-xl font-bold text-lg shadow-lg hover:from-orange-400 hover:to-amber-400 transition duration-300">
-              Réserver une intervention
-            </button>
+    <p className="text-xl max-w-3xl text-violet-200 mb-10">
+      TechHome met en relation les particuliers avec des professionnels
+      compétents pour tous leurs besoins d'intervention à domicile.
+    </p>
 
-          </div>
-        </section>
+    <button className="bg-gradient-to-r from-orange-500 to-amber-500 text-white px-8 py-4 rounded-xl font-bold text-lg shadow-lg hover:from-orange-400 hover:to-amber-400 transition duration-300">
+      Réserver une intervention
+    </button>
+  </div>
+</section>
 
         {/* SERVICES */}
         <section className="py-24">

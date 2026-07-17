@@ -59,7 +59,16 @@ export const technicianApi = {
   getDashboard: () => request("GET", "/api/technician/dashboard", null, true),
   getInterventions: () => request("GET", "/api/technician/interventions", null, true),
   getApplications: () => request("GET", "/api/technician/applications", null, true),
+  getReviews: () => request("GET", "/api/technician/reviews", null, true),
   updateProfile: (payload) => request("PATCH", "/api/technician/profile", payload, true),
+};
+
+export const api = {
+  get: async (path, auth = false) => ({ data: await request("GET", path, null, auth) }),
+  post: async (path, body, auth = false) => ({ data: await request("POST", path, body, auth) }),
+  put: async (path, body, auth = false) => ({ data: await request("PUT", path, body, auth) }),
+  patch: async (path, body, auth = false) => ({ data: await request("PATCH", path, body, auth) }),
+  delete: async (path, auth = false) => ({ data: await request("DELETE", path, null, auth) }),
 };
 
 // ─── Admin endpoints ──────────────────────────────────────────────────────────

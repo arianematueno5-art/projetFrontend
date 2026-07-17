@@ -2,7 +2,8 @@
 import { createContext, useContext, useState, useEffect } from "react";
 
 export const AuthContext = createContext(null);
-const BASE = "http://localhost:3001";
+// Utilise le proxy Vite en dev — le cookie httpOnly est transmis automatiquement
+const BASE = "";
 
 // ─── Normalise n'importe quel format de rôle vers MAJUSCULES ───────────────
 // Gère : "technician", "TECHNICIAN", "Technician", "PARTICULIER", etc.
@@ -64,17 +65,17 @@ export function AuthProvider({ children }) {
         body: JSON.stringify({
           email, password, confirmPassword,
           firstName, lastName, phoneNumber,
-          role,           // ← "PARTICULIER" ou "TECHNICIAN"
+          role,
           address, specialty, hourlyRate,
         }),
       });
       const data = await res.json();
       if (!res.ok) {
+        // Affiche le premier message de validation détaillé si disponible
+        const detail = data.details?.[0]?.message;
         return {
           success: false,
-          error:
-            data.error ||
-            (data.details || []).map((d) => d.message || d.msg).join(", "),
+          error: detail || data.error || "Une erreur est survenue.",
         };
       }
       return { success: true };
@@ -115,6 +116,8 @@ export function AuthProvider({ children }) {
 
     } catch {
       return { success: false, error: "Impossible de joindre le serveur." };
+    } finally {
+      setLoading(false);
     }
   };
 

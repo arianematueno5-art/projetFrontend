@@ -87,26 +87,39 @@ export default function DashboardTechnician() {
 
   return (
     <Layout activePage="dashboard">
-      <div className="min-h-screen bg-gradient-to-b from-blue-50 via-white to-blue-100 p-6 lg:p-10">
+      <div className="min-h-screen p-6 lg:p-10 text-white bg-transparent">
         
         {/* HEADER */}
-        <div className="mb-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+        <div className="mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
           <div>
             <h1 className="text-3xl font-bold text-blue-900 flex items-center gap-3">
               Bonjour, {user?.firstName || "Technicien"}
-              <span className="text-xs px-2.5 py-1 rounded-full bg-blue-100 text-blue-800 font-semibold uppercase tracking-wider">
+              <span className="text-xs px-2.5 py-1 rounded-full bg-purple-700 text-white font-semibold uppercase tracking-wider">
                 Technicien
               </span>
             </h1>
-            <p className="text-gray-500 mt-1">Gérez vos interventions, candidatures et tarifs en temps réel</p>
+            <p className="text-gray-400 mt-1">Gérez vos interventions, candidatures et tarifs en temps réel</p>
           </div>
 
-          <button
-            onClick={() => setIsModalOpen(true)}
-            className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-semibold shadow-md transition-all hover:-translate-y-0.5"
-          >
-            Modifier mon profil
-          </button>
+          <div className="flex items-center gap-4">
+            <div className="hidden md:flex items-center gap-3">
+              <div className="w-64 grid grid-cols-4 gap-3">
+                {statCards.map((s, i) => (
+                  <div key={i} className="p-4 rounded-2xl bg-white/5 text-white">
+                    <div className="text-sm text-gray-300">{s.label}</div>
+                    <div className="text-2xl font-extrabold">{s.value}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <button
+              onClick={() => setIsModalOpen(true)}
+              className="px-5 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-semibold transition-all"
+            >
+              Modifier mon profil
+            </button>
+          </div>
         </div>
 
         {error && (
@@ -130,69 +143,80 @@ export default function DashboardTechnician() {
                 return (
                   <motion.div
                     key={idx}
-                    whileHover={{ y: -4, boxShadow: "0 10px 25px -5px rgba(59, 130, 246, 0.1)" }}
-                    className="bg-white border border-blue-50 rounded-2xl p-6 shadow-sm transition-all"
+                    whileHover={{ y: -4 }}
+                    className="bg-white/5 border border-white/10 rounded-2xl p-6 transition-all"
                   >
-                    <div className={`w-12 h-12 rounded-xl ${s.bg} flex items-center justify-center mb-4`}>
-                      <Icon className={s.color} size={24} />
+                    <div className={`w-12 h-12 rounded-xl flex items-center justify-center mb-4 bg-white/3`}>
+                      <Icon className="text-white" size={18} />
                     </div>
-                    <h2 className="text-3xl font-extrabold text-blue-950">{s.value}</h2>
-                    <p className="text-gray-500 text-sm mt-1">{s.label}</p>
+                    <h2 className="text-3xl font-extrabold text-white">{s.value}</h2>
+                    <p className="text-gray-300 text-sm mt-1">{s.label}</p>
                   </motion.div>
                 );
               })}
             </div>
 
+                {/* FILTERS */}
+                <div className="mb-6 flex items-center gap-3">
+                  {['Toutes', 'En attente', 'En cours', 'Terminées', 'Annulée'].map((f, i) => (
+                    <button key={i} className={`px-3 py-1.5 text-sm rounded-full ${i===0 ? 'bg-purple-600 text-white' : 'bg-white/5 text-gray-300'}`}>
+                      {f}
+                    </button>
+                  ))}
+                </div>
+
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
               {/* INTERVENTIONS ASSIGNEES */}
-              <div className="lg:col-span-2 bg-white border border-blue-50 rounded-3xl p-6 shadow-sm">
-                <h2 className="text-xl font-bold text-blue-900 mb-6 flex items-center gap-2">
-                  <Wrench size={22} className="text-blue-600" />
+              <div className="lg:col-span-2 bg-gradient-to-br from-[#0b1226]/60 to-[#060615]/40 border border-white/5 rounded-3xl p-6 backdrop-blur-md">
+                <h2 className="text-xl font-bold text-white mb-6 flex items-center gap-2">
+                  <Wrench size={22} className="text-emerald-300" />
                   Missions assignées
                 </h2>
 
                 {interventions.length === 0 ? (
-                  <div className="text-center py-12 border border-dashed border-gray-200 rounded-2xl bg-gray-50">
-                    <Briefcase className="mx-auto text-gray-300 mb-3" size={40} />
-                    <p className="text-gray-500 font-medium">Aucune mission assignée</p>
+                  <div className="text-center py-12 rounded-2xl">
+                    <Briefcase className="mx-auto text-gray-500 mb-3" size={40} />
+                    <p className="text-gray-300 font-medium">Aucune mission assignée</p>
                     <p className="text-gray-400 text-sm mt-1">Vous n'avez pas encore d'intervention active.</p>
                   </div>
                 ) : (
-                  <div className="space-y-4">
-                    {interventions.map((iv) => (
-                      <div
-                        key={iv.id}
-                        className="p-5 border border-blue-50 rounded-2xl hover:bg-blue-50/50 transition-all flex flex-col md:flex-row justify-between items-start md:items-center gap-4"
-                      >
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <span className="text-xs font-semibold px-2 py-0.5 rounded bg-blue-100 text-blue-800">
-                              {iv.category?.description || "Intervention"}
-                            </span>
-                            <span className="text-xs text-gray-400 flex items-center gap-1">
-                              <Calendar size={12} />
-                              {new Date(iv.date).toLocaleDateString("fr-FR")}
-                            </span>
-                          </div>
-                          <p className="font-semibold text-blue-950 mt-2 text-lg">
-                            {iv.description}
-                          </p>
-                          <p className="text-sm text-gray-500 mt-1 flex items-center gap-1">
-                            <User size={14} />
-                            Client: {iv.particulier?.user?.firstName} {iv.particulier?.user?.lastName}
-                          </p>
-                        </div>
-                        <div className="flex items-center gap-3 w-full md:w-auto justify-between md:justify-end">
-                          <span className={`text-xs px-3 py-1.5 rounded-full font-bold uppercase tracking-wider ${
-                            iv.status === "COMPLETED" ? "bg-emerald-100 text-emerald-800" :
-                            iv.status === "IN_PROGRESS" ? "bg-amber-100 text-amber-800" :
-                            "bg-blue-100 text-blue-800"
-                          }`}>
-                            {iv.status}
-                          </span>
-                        </div>
-                      </div>
-                    ))}
+                  <div className="overflow-x-auto">
+                    <table className="w-full table-fixed text-sm text-left">
+                      <thead>
+                        <tr className="text-gray-300 text-xs uppercase tracking-wider">
+                          <th className="py-3 px-4">N° DEMANDE</th>
+                          <th className="py-3 px-4">CLIENT</th>
+                          <th className="py-3 px-4">TÉLÉPHONE</th>
+                          <th className="py-3 px-4">SERVICE</th>
+                          <th className="py-3 px-4">DATE</th>
+                          <th className="py-3 px-4">STATUT</th>
+                          <th className="py-3 px-4">ACTION</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-white/5">
+                        {interventions.map((iv, i) => (
+                          <tr key={iv.id || i} className="hover:bg-white/2">
+                            <td className="py-4 px-4 text-amber-300 font-semibold">#{iv.reference || ('DM-' + (iv.id || i).toString().padStart(3, '0'))}</td>
+                            <td className="py-4 px-4 text-gray-200">{iv.particulier?.user?.firstName ?? '---' } {iv.particulier?.user?.lastName ?? ''}</td>
+                            <td className="py-4 px-4 text-gray-400">{iv.phone || iv.particulier?.user?.phone || '-'}</td>
+                            <td className="py-4 px-4 text-gray-300">{iv.category?.description || '-'}</td>
+                            <td className="py-4 px-4 text-gray-400">{iv.date ? new Date(iv.date).toLocaleDateString('fr-FR') : '-'}</td>
+                            <td className="py-4 px-4">
+                              <span className={`text-xs px-3 py-1.5 rounded-full font-bold uppercase tracking-wider ${
+                                iv.status === 'COMPLETED' ? 'bg-emerald-700/10 text-emerald-300' :
+                                iv.status === 'IN_PROGRESS' ? 'bg-amber-700/10 text-amber-300' :
+                                'bg-purple-700/10 text-purple-300'
+                              }`}>
+                                {iv.status || 'EN ATTENTE'}
+                              </span>
+                            </td>
+                            <td className="py-4 px-4">
+                              <button className="px-3 py-1.5 bg-purple-600 text-white rounded-lg text-sm">Terminer</button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
                   </div>
                 )}
               </div>

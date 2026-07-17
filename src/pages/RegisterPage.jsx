@@ -178,14 +178,15 @@ export default function RegisterPage() {
         password:        form.password,
         confirmPassword: form.confirmPassword,
         phoneNumber:     form.phoneNumber || undefined,
-        role,                                           // ← "PARTICULIER" ou "TECHNICIAN"
-        // Champs spécifiques technicien (ignorés si PARTICULIER)
+        role,
         ...(role === "TECHNICIAN" && {
           address:    form.address   || undefined,
           specialty:  form.specialty || undefined,
           hourlyRate: form.hourlyRate ? Number(form.hourlyRate) : undefined,
         }),
       };
+
+      console.log("📤 Register payload →", JSON.stringify(payload, null, 2));
 
       const result = await register(payload);
 
@@ -212,33 +213,35 @@ export default function RegisterPage() {
     <div className="min-h-screen flex bg-[#0a0e27]">
 
       {/* ── Partie gauche ── */}
-      <div
-        className="hidden lg:flex lg:w-1/2 text-white items-center justify-center p-12 bg-cover bg-center relative"
-        style={{ backgroundImage: "url('/imgtech.jpg')" }}
-      >
-        <div className="absolute inset-0 bg-[#0a0e27]/80" />
-        <div className="relative z-10 max-w-md">
-          <h1 className="text-6xl font-bold mb-6">
-            <span className="text-violet-500">Tech</span>Home
-          </h1>
-          <h2 className="text-3xl font-bold mb-4">Rejoignez TechHome</h2>
-          <p className="text-lg leading-relaxed text-gray-300">
-            Créez votre compte et accédez à une plateforme qui connecte
-            les particuliers aux techniciens qualifiés pour toutes les
-            interventions à domicile.
-          </p>
+<div
+  className="hidden lg:flex lg:w-1/2 text-white items-center justify-center p-12 bg-cover bg-center relative"
+  style={{
+    backgroundImage: "url('/imgtech.jpg')",
+    filter: "brightness(1.15)",
+  }}
+>
+  <div className="absolute inset-0 bg-[#0a0e27]/50" />
+  <div className="relative z-10 max-w-md">
+    <h1 className="text-6xl font-bold mb-6">
+      <span className="text-violet-500">Tech</span>Home
+    </h1>
+    <h2 className="text-3xl font-bold mb-4">Rejoignez TechHome</h2>
+    <p className="text-lg leading-relaxed text-gray-300">
+      Créez votre compte et accédez à une plateforme qui connecte
+      les particuliers aux techniciens qualifiés pour toutes les
+      interventions à domicile.
+    </p>
 
-          {/* Badge rôle sélectionné */}
-          <div className={`mt-8 inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium
-            ${role === "TECHNICIAN"
-              ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
-              : "bg-violet-500/20 text-violet-300 border border-violet-500/30"}`}>
-            {role === "TECHNICIAN" ? <Wrench size={16} /> : <User size={16} />}
-            {role === "TECHNICIAN" ? "Inscription technicien" : "Inscription particulier"}
-          </div>
-        </div>
-      </div>
-
+    {/* Badge rôle sélectionné */}
+    <div className={`mt-8 inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium
+      ${role === "TECHNICIAN"
+        ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
+        : "bg-violet-500/20 text-violet-300 border border-violet-500/30"}`}>
+      {role === "TECHNICIAN" ? <Wrench size={16} /> : <User size={16} />}
+      {role === "TECHNICIAN" ? "Inscription technicien" : "Inscription particulier"}
+    </div>
+  </div>
+</div>
       {/* ── Partie droite ── */}
       <div className="w-full lg:w-1/2 flex items-center justify-center bg-gradient-to-br from-[#0a0e27] via-[#111642] to-[#1a0e35] px-6 py-10">
         <div className="w-full max-w-lg bg-white/5 backdrop-blur-xl border border-white/10 shadow-2xl rounded-3xl p-8">
@@ -351,7 +354,7 @@ export default function RegisterPage() {
               <Field label="Téléphone (optionnel)" icon={Phone} error={errors.phoneNumber}>
                 <input
                   type="tel"
-                  placeholder="+33 6 00 00 00 00"
+                  placeholder="+237 600000000"
                   value={form.phoneNumber}
                   onChange={set("phoneNumber")}
                   className="w-full p-3 outline-none bg-transparent text-white placeholder-gray-500 text-sm"
@@ -449,11 +452,11 @@ export default function RegisterPage() {
               </div>
 
               {/* Tarif horaire */}
-              <Field label="Tarif horaire (€/h)" icon={Wrench} error={errors.hourlyRate}>
+              <Field label="Tarif horaire (Fcfa/h)" icon={Wrench} error={errors.hourlyRate}>
                 <input
                   type="number"
                   min="0"
-                  placeholder="Ex : 35"
+                  placeholder="Ex : 3000"
                   value={form.hourlyRate}
                   onChange={set("hourlyRate")}
                   className="w-full p-3 outline-none bg-transparent text-white placeholder-gray-500 text-sm"
@@ -463,7 +466,7 @@ export default function RegisterPage() {
               {/* Adresse */}
               <Field label="Zone d'intervention (optionnel)" icon={MapPin} error={errors.address}>
                 <input
-                  placeholder="Ex : Paris 75001, ou Île-de-France"
+                  placeholder="Ex : Douala Cameroun"
                   value={form.address}
                   onChange={set("address")}
                   className="w-full p-3 outline-none bg-transparent text-white placeholder-gray-500 text-sm"

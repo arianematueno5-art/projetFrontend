@@ -8,160 +8,418 @@ import {
   AlertTriangle,
   Minus,
   ArrowDown,
+  User,
+  MapPin,
+  Wrench,
 } from "lucide-react";
 
+
 const priorityConfig = {
-  high: {
-    label: "Priorité haute",
-    icon: AlertTriangle,
-    color: "text-red-600",
+  high:{
+    label:"Urgente",
+    icon:AlertTriangle,
+    color:"text-red-600",
+    bg:"bg-red-50",
   },
-  medium: {
-    label: "Priorité moyenne",
-    icon: Minus,
-    color: "text-amber-600",
+
+  medium:{
+    label:"Normale",
+    icon:Minus,
+    color:"text-orange-600",
+    bg:"bg-orange-50",
   },
-  low: {
-    label: "Priorité basse",
-    icon: ArrowDown,
-    color: "text-gray-400",
-  },
+
+  low:{
+    label:"Faible",
+    icon:ArrowDown,
+    color:"text-gray-500",
+    bg:"bg-gray-50",
+  }
 };
 
-const statusBadge = {
-  pending: "bg-amber-50 text-amber-700",
-  in_progress: "bg-blue-50 text-blue-700",
-  completed: "bg-green-50 text-green-700",
-  cancelled: "bg-gray-100 text-gray-500",
+
+
+const statusConfig = {
+
+ pending:{
+  label:"En attente",
+  class:"bg-yellow-50 text-yellow-700 border-yellow-200"
+ },
+
+ in_progress:{
+  label:"En cours",
+  class:"bg-blue-50 text-blue-700 border-blue-200"
+ },
+
+ completed:{
+  label:"Terminée",
+  class:"bg-green-50 text-green-700 border-green-200"
+ },
+
+ cancelled:{
+  label:"Annulée",
+  class:"bg-gray-100 text-gray-500 border-gray-200"
+ }
+
 };
 
-const statusLabel = {
-  pending: "En attente",
-  in_progress: "En cours",
-  completed: "Terminé",
-  cancelled: "Annulé",
-};
 
-const InterventionCard = ({
-  intervention,
-  updatingId,
-  onChangeStatus,
-}) => {
-  const i = intervention;
 
-  const isUpdating = updatingId === i.id;
+export default function InterventionCard({
+ intervention,
+ updatingId,
+ onChangeStatus
+}){
 
-  const isDone =
-    i.status === "completed" ||
-    i.status === "cancelled";
 
-  const prio =
-    priorityConfig[i.priority] ||
-    priorityConfig.low;
+const i = intervention;
 
-  const PrioIcon = prio.icon;
+const updating = updatingId === i.id;
 
-  const scheduledDate = i.scheduledAt
-    ? new Date(i.scheduledAt).toLocaleDateString(
-        "fr-FR",
-        {
-          day: "numeric",
-          month: "long",
-          year: "numeric",
-        }
-      )
-    : null;
 
-  return (
-    <div
-      className={`bg-white border border-gray-200 rounded-xl p-5 transition-opacity ${
-        isDone ? "opacity-60" : ""
-      }`}
-    >
-      {/* Header */}
-      <div className="flex items-start justify-between gap-3 mb-3">
-        <div className="min-w-0">
-          <h3 className="text-sm font-medium text-gray-900 mb-1">
-            {i.title}
-          </h3>
+const finished =
+ i.status==="completed" ||
+ i.status==="cancelled";
 
-          <p className="text-xs text-gray-500 leading-relaxed">
-            {i.description}
-          </p>
-        </div>
 
-        <span
-          className={`shrink-0 text-xs font-medium px-2 py-0.5 rounded ${
-            statusBadge[i.status]
-          }`}
-        >
-          {statusLabel[i.status]}
-        </span>
-      </div>
 
-      {/* Meta */}
-      <div className="flex items-center gap-4 mb-4">
-        <span
-          className={`flex items-center gap-1.5 text-xs ${prio.color}`}
-        >
-          <PrioIcon className="w-3.5 h-3.5" />
-          {prio.label}
-        </span>
+const priority =
+ priorityConfig[i.priority] || priorityConfig.low;
 
-        {scheduledDate && (
-          <span className="flex items-center gap-1.5 text-xs text-gray-400">
-            <Calendar className="w-3.5 h-3.5" />
-            {scheduledDate}
-          </span>
-        )}
-      </div>
 
-      {/* Actions */}
-      {!isDone && (
-        <div className="flex gap-2">
-          {i.status === "pending" && (
-            <button
-              disabled={isUpdating}
-              onClick={() =>
-                onChangeStatus(
-                  i.id,
-                  "in_progress"
-                )
-              }
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-medium rounded-lg transition-colors disabled:opacity-50"
-            >
-              {isUpdating ? (
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-              ) : (
-                <Play className="w-3.5 h-3.5" />
-              )}
-              Démarrer
-            </button>
-          )}
+const PriorityIcon = priority.icon;
 
-          {i.status === "in_progress" && (
-            <button
-              disabled={isUpdating}
-              onClick={() =>
-                onChangeStatus(
-                  i.id,
-                  "completed"
-                )
-              }
-              className="flex items-center gap-1.5 px-3 py-1.5 bg-green-50 hover:bg-green-100 text-green-700 text-xs font-medium rounded-lg transition-colors disabled:opacity-50"
-            >
-              {isUpdating ? (
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-              ) : (
-                <CheckCheck className="w-3.5 h-3.5" />
-              )}
-              Marquer terminé
-            </button>
-          )}
-        </div>
-      )}
-    </div>
-  );
-};
 
-export default InterventionCard;
+const status =
+ statusConfig[i.status] || statusConfig.pending;
+
+
+
+const date = i.scheduledAt
+?
+new Date(i.scheduledAt).toLocaleDateString(
+"fr-FR",
+{
+ day:"numeric",
+ month:"long",
+ year:"numeric"
+}
+)
+:
+"Aucune date définie";
+
+
+
+return (
+
+<div
+className={`
+bg-white
+border
+border-gray-200
+rounded-3xl
+p-6
+shadow-sm
+hover:shadow-md
+transition
+${finished ? "opacity-70":""}
+`}
+>
+
+
+{/* HEADER */}
+
+<div className="flex justify-between gap-4 mb-5">
+
+
+<div>
+
+<h2 className="
+text-lg
+font-bold
+text-gray-900
+">
+{i.title}
+</h2>
+
+
+<p className="
+text-sm
+text-gray-500
+mt-2
+line-clamp-2
+">
+{i.description}
+</p>
+
+
+</div>
+
+
+
+<span
+className={`
+px-3
+py-1
+rounded-full
+text-xs
+font-semibold
+border
+${status.class}
+`}
+>
+{status.label}
+</span>
+
+
+</div>
+
+
+
+
+
+{/* INFORMATIONS */}
+
+<div className="
+grid
+md:grid-cols-2
+gap-4
+mb-5
+">
+
+
+<div className="
+flex
+items-center
+gap-2
+text-sm
+text-gray-600
+">
+
+<User className="w-4 h-4 text-violet-600"/>
+
+<span>
+{i.client?.name || "Client particulier"}
+</span>
+
+</div>
+
+
+
+<div className="
+flex
+items-center
+gap-2
+text-sm
+text-gray-600
+">
+
+<Wrench className="w-4 h-4 text-violet-600"/>
+
+<span>
+{i.category || "Intervention technique"}
+</span>
+
+</div>
+
+
+
+<div className="
+flex
+items-center
+gap-2
+text-sm
+text-gray-600
+">
+
+<MapPin className="w-4 h-4 text-violet-600"/>
+
+<span>
+{i.address || "Adresse non renseignée"}
+</span>
+
+</div>
+
+
+
+
+<div className="
+flex
+items-center
+gap-2
+text-sm
+text-gray-600
+">
+
+<Calendar className="w-4 h-4 text-violet-600"/>
+
+<span>
+{date}
+</span>
+
+</div>
+
+
+</div>
+
+
+
+
+
+{/* PRIORITE */}
+
+<div className="
+flex
+items-center
+justify-between
+bg-gray-50
+rounded-xl
+p-3
+mb-5
+">
+
+
+<div className={`
+flex
+items-center
+gap-2
+text-sm
+font-medium
+${priority.color}
+`}>
+
+<PriorityIcon className="w-4 h-4"/>
+
+{priority.label}
+
+</div>
+
+
+</div>
+
+
+
+
+
+
+
+{/* ACTION */}
+
+{!finished && (
+
+<div className="flex gap-3">
+
+
+{
+i.status==="pending" &&
+
+<button
+
+disabled={updating}
+
+onClick={()=>
+onChangeStatus(
+i.id,
+"in_progress"
+)
+}
+
+className="
+flex
+items-center
+gap-2
+px-5
+py-2.5
+rounded-xl
+bg-violet-600
+hover:bg-violet-500
+text-white
+text-sm
+font-semibold
+transition
+disabled:opacity-50
+"
+
+>
+
+{
+updating
+?
+<Loader2 className="w-4 h-4 animate-spin"/>
+:
+<Play className="w-4 h-4"/>
+}
+
+Démarrer
+
+
+</button>
+
+
+}
+
+
+
+
+{
+i.status==="in_progress" &&
+
+<button
+
+disabled={updating}
+
+onClick={()=>
+onChangeStatus(
+i.id,
+"completed"
+)
+}
+
+className="
+flex
+items-center
+gap-2
+px-5
+py-2.5
+rounded-xl
+bg-green-600
+hover:bg-green-500
+text-white
+text-sm
+font-semibold
+transition
+disabled:opacity-50
+"
+
+>
+
+{
+updating
+?
+<Loader2 className="w-4 h-4 animate-spin"/>
+:
+<CheckCheck className="w-4 h-4"/>
+}
+
+Terminer
+
+
+</button>
+
+
+}
+
+
+</div>
+
+)}
+
+
+
+</div>
+
+
+);
+
+
+}

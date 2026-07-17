@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "../context/AuthContext";
-import Layout from "../components/Layout";
 import { adminApi } from "../services/api";
 import { motion } from "framer-motion";
 import {
@@ -92,8 +91,7 @@ export default function DashboardAdmin() {
   ];
 
   return (
-    <Layout activePage="dashboard">
-      <div className="min-h-screen bg-gradient-to-b from-blue-50 via-white to-blue-100 p-6 lg:p-10">
+      <div className="min-h-screen bg-gradient-to-br from-white via-violet-50 to-white p-6 lg:p-10">
         
         {/* HEADER */}
         <div className="mb-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -331,6 +329,5 @@ export default function DashboardAdmin() {
         )}
 
       </div>
-    </Layout>
   );
 }

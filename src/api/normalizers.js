@@ -1,4 +1,3 @@
-
 export const normalizeRole = (role) => {
   const map = {
     admin:         "ADMINISTRATOR",
@@ -42,13 +41,23 @@ const splitDescription = (description = "") => {
 
 export const normalizeTechnician = (technician) => {
   if (!technician) return null;
+
   const user = technician.user || technician;
+
+  // technician.competences = [{ technicianId, competenceId, competence: { description, level, category } }]
+  const competences = (technician.competences || [])
+    .map((tc) => tc.competence)
+    .filter(Boolean);
+
   return {
     ...technician,
     name: fullName(user),
     email: user.email,
     phone: user.phoneNumber,
-    speciality: technician.address,
+    address: technician.address,
+    photo: technician.profilePhoto || null,
+    specialty: competences[0]?.category || null,
+    skills: competences.map((c) => c.description).filter(Boolean),
   };
 };
 
@@ -62,6 +71,7 @@ export const normalizeIntervention = (intervention) => {
     createdAt: intervention.date || intervention.createdAt,
     scheduledAt: intervention.scheduledAt || intervention.date,
     priority: intervention.priority || "medium",
+    phone: intervention.phone || intervention.contactPhone || intervention.particulier?.user?.phoneNumber || null,
     technician: normalizeTechnician(intervention.technician),
   };
 };

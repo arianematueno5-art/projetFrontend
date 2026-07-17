@@ -93,7 +93,7 @@ export default function LandingPage() {
         Trouvez un technicien
         <br />
         qualifié pour
-        <span className="text-violet-400"> tous vos besoins</span>
+        <span className="text-violet-500"> tous vos besoins</span>
         <br />
         à domicile
       </h1>
@@ -121,11 +121,11 @@ export default function LandingPage() {
     {/* RIGHT (IMAGE FULL EDGE) */}
     <div className="relative w-full h-full">
 
-      <img
-        src="https://tse4.mm.bing.net/th/id/OIP.bKgwF4SKW_AVdm35LmB7sQHaHa?r=0&cb=thfvnextfalcon2&pid=ImgDet&w=178&h=178&c=7&dpr=1.5&o=7&rm=3"
-        alt="Technicien"
-        className="w-full h-[80vh] object-cover rounded-tl-full rounded-bl-full rounded-l-[60px]"
-      />
+     <img
+  src="https://d3vt78ic2w6yaz.cloudfront.net/fit-1200-627/course/96195-5c74dfelectrical-studies-n3-electrician-233421.webp"
+  alt="Technicien"
+  className="w-full h-[80vh] object-cover rounded-tl-full rounded-bl-full rounded-l-[60px]"
+/>
 
       {/* FLOATING CARD */}
       <div className="absolute bottom-8 right-8 bg-violet-600 text-white px-6 py-4 rounded-2xl shadow-xl">

@@ -26,21 +26,24 @@ const AdminLayout = () => {
     : '?';
 
   return (
-    <div className="min-h-screen flex bg-gradient-to-br from-[#070A1A] via-[#0B1030] to-[#120A2A] text-white">
+    <div className="min-h-screen flex bg-[#0a0e27] text-white">
 
       {/* SIDEBAR */}
-      <aside className="w-56 bg-white/5 backdrop-blur-xl border-r border-white/10 flex flex-col shrink-0">
+      <aside className="w-56 bg-white/5 backdrop-blur-xl border-r border-white/10 flex flex-col shrink-0 sticky top-0 h-screen">
 
         {/* Logo */}
         <div className="flex items-center gap-2.5 px-4 py-4 border-b border-white/10">
           <div className="w-8 h-8 bg-gradient-to-br from-blue-500 to-violet-600 rounded-lg flex items-center justify-center">
             <Wrench className="w-4 h-4 text-white" />
           </div>
-          <span className="text-sm font-semibold text-white">TechManager</span>
+          <h1 className="text-xl font-bold">
+              <span className="text-violet-400">Tech</span>
+              <span className="text-white">Home</span>
+            </h1>
         </div>
 
         {/* Nav */}
-        <nav className="flex-1 p-2 space-y-1">
+        <nav className="flex-1 p-2 space-y-1 overflow-y-auto">
           {navItems.map(({ to, label, icon: Icon, end }) => (
             <NavLink
               key={to}
@@ -61,7 +64,7 @@ const AdminLayout = () => {
         </nav>
 
         {/* User + Logout */}
-        <div className="p-3 border-t border-white/10 space-y-3">
+        <div className="p-3 border-t border-white/10 space-y-3 shrink-0">
 
           <div className="flex items-center gap-2.5 px-2">
             <div className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-violet-600 flex items-center justify-center shrink-0">
@@ -87,7 +90,7 @@ const AdminLayout = () => {
       </aside>
 
       {/* MAIN CONTENT */}
-      <main className="flex-1 overflow-auto p-4">
+      <main className="flex-1 overflow-auto p-4 bg-gradient-to-br from-white via-violet-50 to-white">
         <Outlet />
       </main>
     </div>

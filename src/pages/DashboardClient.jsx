@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import Layout from "../components/Layout";
 
 import {
   ClipboardList,
@@ -33,9 +32,7 @@ export default function DashboardClient() {
   ];
 
   return (
-    <Layout activePage="dashboard">
-
-      <div className="min-h-screen bg-gradient-to-b from-blue-50 via-white to-blue-100 p-6 lg:p-10">
+      <div className="min-h-screen bg-gradient-to-br from-white via-violet-50 to-white p-6 lg:p-10">
 
         {/* HEADER */}
         <div className="mb-10">
@@ -150,6 +147,5 @@ export default function DashboardClient() {
         </div>
 
       </div>
-    </Layout>
   );
 }

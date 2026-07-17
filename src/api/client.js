@@ -1,30 +1,24 @@
-// src/api/client.ts
+// src/api/client.js
+// Utilise le proxy Vite (/api → http://localhost:3001/api)
+// + cookies httpOnly (withCredentials: true) — identique à AuthContext et technician.api.js
 import axios from 'axios';
 
 const apiClient = axios.create({
-  baseURL: 'http://localhost:3001/api', // Le proxy Vite redirige vers localhost:3001
-  withCredentials: true,
+  baseURL: '/api',          // proxy Vite, pas d'URL absolue
+  withCredentials: true,    // transmet les cookies httpOnly
   headers: {
     'Content-Type': 'application/json',
   },
 });
 
-// Intercepteur : injecte le token JWT automatiquement
-apiClient.interceptors.request.use((config) => {
-  const token = localStorage.getItem('accessToken');
-  if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
-  }
-  return config;
-});
+// Pas besoin d'injecter un Bearer token :
+// le cookie accessToken est envoyé automatiquement par le navigateur.
 
-// Intercepteur : gère les erreurs 401 (token expiré)
+// Intercepteur : gère les erreurs 401 (session expirée)
 apiClient.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401) {
-      localStorage.removeItem('accessToken');
-      localStorage.removeItem('user');
       window.location.href = '/login';
     }
     return Promise.reject(error);

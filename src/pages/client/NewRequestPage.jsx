@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowLeft, Loader2, Send } from "lucide-react";
+import { ArrowLeft, Loader2, Send, AlertCircle } from "lucide-react";
 import { createRequest } from "../../api/client.api";
 
 const categories = [
@@ -23,11 +23,16 @@ const schema = z.object({
   description: z.string().min(20, "Décrivez le problème (min 20 caractères)"),
   priority: z.enum(["low", "medium", "high"]),
   scheduledAt: z.string().optional(),
+  phone: z
+    .string()
+    .min(9, "Numéro de téléphone invalide")
+    .regex(/^[0-9+\s]+$/, "Le numéro ne doit contenir que des chiffres"),
 });
 
 const NewRequestPage = () => {
   const navigate = useNavigate();
   const [saving, setSaving] = useState(false);
+  const [submitError, setSubmitError] = useState("");
 
   const {
     register,
@@ -42,9 +47,16 @@ const NewRequestPage = () => {
 
   const onSubmit = async (data) => {
     setSaving(true);
+    setSubmitError("");
     try {
       await createRequest(data);
       navigate("/client");
+    } catch (err) {
+      console.error("Erreur lors de l'envoi de la demande :", err);
+      setSubmitError(
+        err?.response?.data?.message ||
+          "Impossible d'envoyer la demande. Vérifiez votre connexion et réessayez."
+      );
     } finally {
       setSaving(false);
     }
@@ -79,6 +91,13 @@ const NewRequestPage = () => {
             Décrivez votre problème, un technicien sera assigné rapidement.
           </p>
         </div>
+
+        {submitError && (
+          <div className="mb-6 p-4 bg-red-50 border border-red-200 text-red-700 rounded-xl flex items-center gap-2 text-sm">
+            <AlertCircle size={18} className="shrink-0" />
+            <span>{submitError}</span>
+          </div>
+        )}
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
 
@@ -135,6 +154,27 @@ const NewRequestPage = () => {
                 {errors.description.message}
               </p>
             )}
+          </div>
+
+          {/* PHONE — nécessaire pour que le technicien puisse contacter le client */}
+          <div className="text-sm text-gray-800 mt-2">
+            <label className={labelStyle}>
+              Numéro de téléphone <span className="text-red-500">*</span>
+            </label>
+            <input
+              type="tel"
+              {...register("phone")}
+              placeholder="Ex: +237 6XX XXX XXX"
+              className={inputStyle}
+            />
+            {errors.phone && (
+              <p className="text-xs text-red-500 mt-1">
+                {errors.phone.message}
+              </p>
+            )}
+            <p className="text-xs text-gray-400 mt-1">
+              Ce numéro sera visible par le technicien assigné à votre demande.
+            </p>
           </div>
 
           {/* PRIORITY + DATE */}
